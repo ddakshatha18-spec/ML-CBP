@@ -1,4 +1,4 @@
-import argparse
+﻿import argparse
 import json
 import random
 from pathlib import Path
@@ -8,9 +8,12 @@ import torch
 from torch.utils.data import DataLoader
 
 from src.person3.cv_dataset import LUTSegFoldDataset
-from src.person3.losses import CombinedLoss
+from src.person3.losses import CombinedLoss, WeightedCombinedLoss, FocalDiceLoss
 from src.person3.segmentation_metrics import SegmentationMetrics
 from src.person3.unet import UNet
+from src.person3.attention_unet import AttentionUNet
+from src.person3.convnext_unet import ConvNeXtUNet
+from src.person3.attention_unet import AttentionUNet
 
 
 def set_seed(seed):
@@ -94,9 +97,15 @@ def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--fold", type=int, default=1)
+    parser.add_argument("--model", choices=["unet", "attention_unet", "convnext_unet"], default="unet")
+    parser.add_argument("--loss", choices=["combined", "weighted_combined", "focal_dice"], default="combined")
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--batch-size", type=int, default=2)
     parser.add_argument("--image-size", type=int, default=256)
+    parser.add_argument(
+    "--dataset-root",
+    default=r"C:\Users\bukka\wound_person1\data\LUTSeg"
+)
     parser.add_argument("--learning-rate", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--device", default="auto")
@@ -128,16 +137,18 @@ def main():
     fold = fold_data["folds"][args.fold - 1]
 
     train_dataset = LUTSegFoldDataset(
-        fold["train_records"],
-        image_size=args.image_size,
-        augment=True
-    )
+    fold["train_records"],
+    dataset_root=args.dataset_root,
+    image_size=args.image_size,
+    augment=True
+)
 
     val_dataset = LUTSegFoldDataset(
-        fold["validation_records"],
-        image_size=args.image_size,
-        augment=False
-    )
+    fold["validation_records"],
+    dataset_root=args.dataset_root,
+    image_size=args.image_size,
+    augment=False
+)
 
     train_loader = DataLoader(
         train_dataset,
@@ -153,12 +164,46 @@ def main():
         num_workers=0
     )
 
-    model = UNet(
-        in_channels=3,
-        num_classes=6
-    ).to(device)
+    if args.model == "convnext_unet":
+        model = ConvNeXtUNet(
+            num_classes=6,
+            pretrained=True
+        ).to(device)
+    elif args.model == "attention_unet":
+        model = AttentionUNet(
+            in_channels=3,
+            num_classes=6
+        ).to(device)
+    else:
+        model = UNet(
+            in_channels=3,
+            num_classes=6
+        ).to(device)
 
-    criterion = CombinedLoss(num_classes=6)
+    if args.loss in ("weighted_combined", "focal_dice"):
+        counts = np.zeros(6, dtype=np.float64)
+        for _, m in train_dataset:
+            arr = m.numpy()
+            for c in range(6):
+                counts[c] += np.sum(arr == c)
+        total = counts.sum()
+        weights = np.zeros(6, dtype=np.float32)
+        for c in range(6):
+            if counts[c] > 0:
+                weights[c] = total / (6.0 * counts[c])
+        # Cap extreme weights so rare classes help without destabilizing training
+        weights = np.clip(weights, 0.5, 10.0)
+        class_weights = torch.tensor(weights, dtype=torch.float32, device=device)
+        print("Class weights:", [round(float(w), 2) for w in weights])
+    else:
+        class_weights = None
+
+    if args.loss == "weighted_combined":
+        criterion = WeightedCombinedLoss(num_classes=6, class_weights=class_weights)
+    elif args.loss == "focal_dice":
+        criterion = FocalDiceLoss(num_classes=6, class_weights=class_weights)
+    else:
+        criterion = CombinedLoss(num_classes=6)
 
     optimizer = torch.optim.Adam(
         model.parameters(),
@@ -174,6 +219,8 @@ def main():
     history = []
 
     print("Device:", device)
+    print("Model:", args.model)
+    print("Loss:", args.loss)
     print("Fold:", args.fold)
     print("Training images:", len(train_dataset))
     print("Validation images:", len(val_dataset))
@@ -280,3 +327,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
