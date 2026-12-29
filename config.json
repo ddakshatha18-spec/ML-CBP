@@ -1,0 +1,20 @@
+{
+  "architecture": "Lightweight 3-level U-Net (8/16/32/64 channels), randomly initialized",
+  "epochs": 3,
+  "seed": 42,
+  "train_size": 96,
+  "eval_size": 256,
+  "batch": 8,
+  "learning_rate": 0.001,
+  "class_weights": [
+    0.0815,
+    0.3712,
+    0.498,
+    0.3763,
+    1.1845,
+    3.4885
+  ],
+  "optimizer": "Adam",
+  "device": "CPU",
+  "note": "Exploratory screening ONLY; different architecture and hyperparameters from the full ResNet34 study; not directly comparable."
+}

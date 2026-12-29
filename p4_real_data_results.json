@@ -1,0 +1,110 @@
+{
+  "original_train": 111,
+  "validation": 30,
+  "rare_source_images": 21,
+  "seed": 42,
+  "size": 384,
+  "original_pixel_counts": [
+    14520965,
+    701209,
+    389578,
+    682145,
+    68852,
+    4867
+  ],
+  "original_necrotic_wound_share": 0.037284792849325614,
+  "arms": {
+    "dup": {
+      "samples": 222,
+      "unique_generated_pairs": 0,
+      "pixel_counts": [
+        29041930,
+        1402418,
+        779156,
+        1364290,
+        137704,
+        9734
+      ],
+      "necrotic_wound_share": 0.037284792849325614,
+      "successful_pastes": 0
+    },
+    "basic": {
+      "samples": 222,
+      "unique_generated_pairs": 111,
+      "pixel_counts": [
+        28082694,
+        1401315,
+        778987,
+        1363108,
+        137711,
+        9733
+      ],
+      "necrotic_wound_share": 0.03731141898324886,
+      "successful_pastes": 0
+    },
+    "elastic": {
+      "samples": 222,
+      "unique_generated_pairs": 111,
+      "pixel_counts": [
+        27990423,
+        1399801,
+        778400,
+        1364216,
+        137444,
+        9845
+      ],
+      "necrotic_wound_share": 0.037250664416080846,
+      "successful_pastes": 0
+    },
+    "paste": {
+      "samples": 222,
+      "unique_generated_pairs": 111,
+      "pixel_counts": [
+        28082694,
+        1401315,
+        762234,
+        1334855,
+        182717,
+        9733
+      ],
+      "necrotic_wound_share": 0.049505344833472145,
+      "successful_pastes": 73
+    },
+    "balance": {
+      "samples": 222,
+      "unique_generated_pairs": 111,
+      "pixel_counts": [
+        27741880,
+        1346008,
+        810964,
+        1436202,
+        432617,
+        5877
+      ],
+      "necrotic_wound_share": 0.10730471854329275,
+      "successful_pastes": 0
+    },
+    "full": {
+      "samples": 222,
+      "unique_generated_pairs": 111,
+      "pixel_counts": [
+        27651758,
+        1343632,
+        795714,
+        1400065,
+        483142,
+        5818
+      ],
+      "necrotic_wound_share": 0.11993483221878025,
+      "successful_pastes": 84
+    }
+  },
+  "split_file_checksums_unchanged": true,
+  "path_and_image_hash_overlap": false,
+  "patient_split_assumed_from_supplied_manifests": true,
+  "source_release": "ksanchez84/LUTSeg, e5115d4b2e5ecfc727f530deca9f3b0d032fb4bb, CC BY 4.0",
+  "verified_files": 282,
+  "train_patients": 34,
+  "validation_patients": 5,
+  "patient_overlap": 0
+}

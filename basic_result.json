@@ -1,0 +1,18 @@
+{
+  "arm": "basic",
+  "samples": 222,
+  "epochs": 3,
+  "seed": 42,
+  "tissue_dice": 0.1302687417233101,
+  "tissue_iou": 0.07926191182244928,
+  "necrotic_precision": 0.009900990099009901,
+  "necrotic_recall": 6.666888896296543e-05,
+  "dice_background": 0.836478771068914,
+  "dice_epithelial": 0.2295735429480341,
+  "dice_slough": 0.0018719580681392737,
+  "dice_granulation": 0.4197657616548787,
+  "dice_necrotic": 0.00013244594549849343,
+  "dice_other": 0.0,
+  "training_loss": 2.3324791874204363,
+  "seconds": 138.3
+}
